@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import type { FenceFolder } from "./fence-folder.ts";
 import { contentType, type Images, extensionOf, keepPasted, localImages } from "./images.js";
 import { launch, openable, opener } from "./open.js";
 import { page } from "./page.js";
@@ -30,6 +31,7 @@ export type Relay = {
 };
 
 export type Options = {
+  fences?: FenceFolder;
   onDraft?: (text: string) => void;
   behind?: () => number;
   framed?: boolean;
@@ -46,6 +48,7 @@ export async function serve(
   opts: Options = {},
 ): Promise<Relay> {
   ensureDefaultTheme();
+  const fences = opts.fences ?? { cwd: process.cwd(), shell: process.env.SHELL || "/bin/sh" };
   let settle: (reply: Reply) => void;
   const accepted = new Promise<Reply>((resolve) => {
     settle = resolve;
@@ -113,7 +116,7 @@ export async function serve(
       return handleAccept(req, res, settle, (waiting, finished) => {
         if (waiting.length) {
           const plan: QueuePlan = {
-            cwd: process.cwd(),
+            ...fences,
             dir: logs(),
             waiting,
             finished,
@@ -164,7 +167,7 @@ export async function serve(
         return send(res, 409, "text/plain", `the worktree this round ran in is gone${where}`);
       }
       const id = ++runs;
-      return handleRun(req, res, running, join(logs(), `run-${id}.log`), screenLines(req), id, statuses, clientRuns);
+      return handleRun(req, res, running, join(logs(), `run-${id}.log`), screenLines(req), id, statuses, clientRuns, fences);
     }
     if (req.method === "POST" && path === "/tty") {
       if (opts.runnable === false) {
@@ -318,6 +321,7 @@ function handleRun(
   id: number,
   statuses: Map<number, number | null>,
   clientRuns: Map<number, number>,
+  fences: FenceFolder,
 ) {
   read(req, maxCommandBytes).then(
     (command) => {
@@ -338,12 +342,13 @@ function handleRun(
       try {
         job = start(
           command,
-          process.cwd(),
+          fences.cwd,
           (text) => {
             if (!res.writableEnded) res.write(text);
           },
           logPath,
           screenLines,
+          fences.shell,
         );
       } catch (err) {
         statuses.set(id, null);

@@ -11,6 +11,7 @@ import { createTwoFilesPatch, structuredPatch } from "diff";
 import { holdBuild } from "./builds.js";
 import { clientOf, detach, reportTo, sessionOf, spoolOf } from "./detach.js";
 import { commentReport, earlyCloses } from "./diff.js";
+import { documentArgs, fenceFolder, type FenceFolder } from "./fence-folder.js";
 import { scratchDir } from "./run.js";
 import { serve } from "./server.js";
 import * as storage from "./storage.js";
@@ -18,14 +19,15 @@ import { attend } from "./window.js";
 
 const agreement = "the user agrees with the agent's proposals";
 
-const usage = `relay <file.md>
+const usage = `relay [--cwd <directory>] <file.md>
 relay --priority [off]
 relay --read <round>
 relay --plugin-dir
 
 Show a markdown document to the human and wait — for as long as it takes — for
 their reply. They can edit anywhere in it; their edits are highlighted live
-against what you sent.
+against what you sent. Normal and queued shell fences use the launch directory,
+unless --cwd selects another one. This does not move the document, tty or --read.
 
 When they send, the unified diff of their edits is printed to stdout and relay
 exits 0. When they agree, the diff is followed by the line "${agreement}".
@@ -138,12 +140,19 @@ if (args[0] === "--read") {
 }
 
 const help = args.includes("-h") || args.includes("--help");
-if (help || args.length !== 1) {
+const document = documentArgs(args);
+if (help || !document) {
   process.stderr.write(usage);
   process.exit(help ? 0 : 2);
 }
 
-const path = resolve(args[0]!);
+let fences: FenceFolder;
+try { fences = fenceFolder(document.cwd); }
+catch (err) {
+  process.stderr.write(`relay: ${(err as Error).message}\n`);
+  process.exit(2);
+}
+const path = resolve(document.file);
 let sent: string;
 try {
   sent = await readFile(path, "utf8");
@@ -181,6 +190,7 @@ tasks.note(task, store.id);
 const turn = process.env.RELAY_NO_OPEN ? null : queue.enter(store.id, path, task, { client: clientOf(), session: sessionOf() });
 
 const relay = await serve(path, sent, prefill, () => store.dir, {
+  fences,
   onDraft: store.draft,
   behind: () => turn?.behind() ?? 0,
   framed: !!turn,

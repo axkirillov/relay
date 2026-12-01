@@ -1,8 +1,9 @@
 import { fileURLToPath } from "node:url";
+import { relayDocumentPath } from "../plain-call.mjs";
 
 export function isRelayCall(input) {
   const command = input.tool_input?.command;
-  return input.tool_name === "Bash" && typeof command === "string" && /^\s*([^\s;&|$`]*\/)?relay\s+[^;&|$`<>()\n]+$/.test(command);
+  return input.tool_name === "Bash" && typeof command === "string" && relayDocumentPath(command) !== undefined;
 }
 
 export function plainRelayDecision(input) {

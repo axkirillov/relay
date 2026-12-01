@@ -7,6 +7,7 @@ import { holdBuild } from "./builds.ts";
 export type Waiting = { id: number; command: string; previous: number };
 export type QueuePlan = {
   cwd: string;
+  shell?: string;
   dir: string;
   waiting: Waiting[];
   started: Record<number, string>;
@@ -51,10 +52,13 @@ export async function runQueue(plan: QueuePlan): Promise<void> {
     entry.output = join(plan.dir, `queue-${item.id}.log`);
     save();
     const code = await new Promise<number | null>((resolve) => {
-      const shell = process.env.SHELL || "/bin/sh";
+      const shell = plan.shell ?? (process.env.SHELL || "/bin/sh");
       const output = openSync(entry.output!, "w");
       const child = spawn(shell, ["-c", item.command], { cwd: plan.cwd, stdio: ["ignore", output, output] });
-      child.once("error", () => resolve(null));
+      child.once("error", (error) => {
+        writeFileSync(entry.output!, `relay could not run it: ${error.message}\n`, { flag: "a" });
+        resolve(null);
+      });
       child.once("close", (code) => resolve(code));
       closeSync(output);
     });

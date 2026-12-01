@@ -20,7 +20,7 @@ fail() { echo "FAIL: $*"; cat "$TMP/err" 2>/dev/null; exit 1; }
 
 # Start a relay and wait for it to be serving. Sets URL and PID; answers nothing.
 serve() {
-  RELAY_NO_OPEN=1 node "$WT/dist/relay.js" "$1" >"$TMP/out" 2>"$TMP/err" &
+  RELAY_NO_OPEN=1 node "$WT/dist/relay.js" "$@" >"$TMP/out" 2>"$TMP/err" &
   PID=$!
   URL=""
   for _ in $(seq 1 100); do
@@ -84,7 +84,9 @@ cat >"$TMP/next.md" <<'EOF'
 Which index is it missing?
 EOF
 
-serve "$TMP/next.md"
+mkdir "$TMP/fence folder"
+serve --cwd "$TMP/fence folder" "$TMP/next.md"
+[ "$(curl -sf --data-binary 'pwd' "${URL}run")" = "$TMP/fence folder" ] || fail "--cwd did not select the fence directory"
 curl -sf "${URL}doc" >"$TMP/shown" || fail "the second document is not served"
 
 # Still byte for byte, with a round already behind it. relay

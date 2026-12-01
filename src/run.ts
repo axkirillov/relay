@@ -29,13 +29,13 @@ export function start(
   write: (text: string) => void,
   logPath: string,
   screenLines: number = defaultScreenLines,
+  shell = process.env.SHELL || "/bin/sh",
 ): Running {
   const headLines = Math.max(screenLines, leastWorthSpilling);
 
-  const shell = process.env.SHELL || "/bin/sh";
   const out = openSync(logPath, "w");
   const statusPath = `${logPath}.status`;
-  const child = spawn(shell, ["-c", '"$1" -c "$2"; code=$?; printf "%s" "$code" > "$3"; exit "$code"', "relay-run", shell, command, statusPath], {
+  const child = spawn("/bin/sh", ["-c", '"$1" -c "$2"; code=$?; printf "%s" "$code" > "$3"; exit "$code"', "relay-run", shell, command, statusPath], {
     cwd,
     stdio: ["ignore", out, out],
     detached: true,

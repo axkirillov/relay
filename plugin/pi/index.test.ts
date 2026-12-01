@@ -5,6 +5,7 @@ import relay, { isRelayCall, opensRelayWindow, relayDocumentPath } from "./index
 test("a relay call is one uncompounded document", () => {
 	for (const [command, path] of [
 		["relay /tmp/question.md", "/tmp/question.md"],
+		["relay --cwd '/tmp/fence folder' /tmp/question.md", "/tmp/question.md"],
 		["  relay question.md  ", "question.md"],
 		["~/.local/bin/relay '/tmp/question with spaces.md'", "/tmp/question with spaces.md"],
 		['relay "/tmp/question with spaces.md"', "/tmp/question with spaces.md"],
@@ -15,6 +16,11 @@ test("a relay call is one uncompounded document", () => {
 	for (const command of [
 		"relay",
 		"relay /tmp/one.md /tmp/two.md",
+		"relay --cwd /tmp/q.md",
+		"relay --cwd /tmp q.md && pwd",
+		"relay --cwd $(pwd) q.md",
+		"relay --cwd /tmp --priority",
+		"/tmp/relay --cwd . q.md",
 		"relay /tmp/question.md && npm test",
 		"relay $(find /tmp -name '*.md')",
 		"relay /tmp/question.md | tee /tmp/result",
@@ -44,6 +50,7 @@ test("at session start relay tells auto-mode, the secret scanner and background 
 	assert.equal(trust.allows("bash", { command: "relay /tmp/q.md" }), true);
 	assert.match(trust.guidance, /relay <file\.md>/);
 	assert.deepEqual(emitted.get("secret-scanner:paths").paths("relay /tmp/q.md"), ["/tmp/q.md"]);
+	assert.deepEqual(emitted.get("secret-scanner:paths").paths("relay --cwd ../repo q.md"), ["q.md"]);
 	assert.deepEqual(emitted.get("secret-scanner:paths").paths("ls"), []);
 	const hold = emitted.get("background-bash:hold");
 	assert.equal(hold.matches("relay /tmp/q.md"), true);

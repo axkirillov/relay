@@ -61,6 +61,10 @@ is edited after starting or queuing it, the badge says **command edited**; its
 tooltip keeps the command that actually runs. These badges belong to the current
 view, not the document or the diff.
 
+Normal and queued fences run in Relay's launch directory. Use `relay --cwd <directory> <file.md>` to run them somewhere else for one window. Both paths are relative to the launch directory; `--cwd` changes neither the document path nor which task owns the window. An invalid directory is an error. Interactive terminals and `--read` keep their original shell and directory behavior.
+
+To provide a different shell for normal and queued fences, set `fenceShell` in `~/.relay/config.json` to an absolute executable path. Relay invokes it in the chosen directory as `<executable> -c <script>` only when a fence runs, never when the document opens. Without this setting it uses `$SHELL` or `/bin/sh`.
+
 A command that asks questions needs a terminal. `⌃⇧J` (or `:run!`) runs the
 fence in a live terminal drawn under it, with your keys going to the command.
 `⌃⇧J` switches between the terminal and the document. When the command ends,
