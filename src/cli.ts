@@ -23,48 +23,67 @@ const usage = `relay [--cwd <directory>] <file.md>
 relay --priority [off]
 relay --read <round>
 relay --plugin-dir
+relay --help
 
-Show a markdown document to the human and wait — for as long as it takes — for
-their reply. They can edit anywhere in it; their edits are highlighted live
-against what you sent. Normal and queued shell fences use the launch directory,
-unless --cwd selects another one. This does not move the document, tty or --read.
+Write a Markdown file that stands on its own: say what the reader needs to know
+and what you want them to answer or do. Run relay from the task's worktree.
+The reader can edit anywhere. If your harness times out commands, launch relay
+in the background, wait for it to exit, then read its output.
 
-When they send, the unified diff of their edits is printed to stdout and relay
-exits 0. When they agree, the diff is followed by the line "${agreement}".
-If they close the window without replying, relay exits 1 and prints nothing.
+Writing the document
+  Markdown tables, HTML blocks, inline SVG and mermaid fences render in place.
+  Put an image on its own line: ![alt](shot.png). Relative image paths start at
+  the document's directory; make sure the file exists before opening the window.
+  For options, write one task-list item per choice, such as “- [ ] Yes”.
+  Ctrl-J ticks or unticks the item. The reply includes the change to [x].
+  For detailed examples see relay-html, relay-images and relay-mermaid. For a
+  pull request review see relay-pr.
 
-The window does not belong to the process that asked. relay serves it from a
-process of its own, so killing relay, or closing the session that ran it, leaves
-the window open; the answer is still saved in ~/.relay/<round> when it comes.
+Asking the reader to run a command
+  Put one action per shell fence (sh, bash, zsh, shell or console). For example:
 
-A \`\`\`diff block is shown as a review the human can write in. They edit the patch
-where it stands, and any line they write that does not open with a diff marker is
-a comment — those come back under the diff, each one located as file:line.
-If the patch has a fence in it, open the diff with more backticks than that fence:
-relay refuses a diff that an unchanged \`\`\` line would close early, exit 2.
+    \`\`\`sh
+    git status --short
+    \`\`\`
 
-There is one relay window. Documents go through it one at a time, in the order
-their relays started, so this one appears once those ahead of it are done —
-and closing that window dismisses everything still waiting, this included.
+  Nothing runs when the document opens. Ctrl-J or :run executes the whole fence
+  as one script with stdin closed. Leading “$ ” and “% ” prompts are stripped.
+  For commands that need input, Ctrl-Shift-J or :run! opens a live terminal.
+  Normal and queued fences run in the launch directory. To use another folder:
 
-Unless the human has marked a session as the one that matters. \`relay --priority\`,
-run in a worktree, puts that worktree's documents in front of every other
-session's however long those have been waiting; \`relay --priority off\` takes it
-back. It is theirs to set, not an agent's — nothing here changes it.
+    relay --cwd ./backend notes.md
 
-\`--read\` is not an agent's. It serves a round that already
-happened — the name of a directory in ~/.relay, or the path to one — as it looked
-the day it arrived, and prints the URL on stdout. Nothing is asked and nothing is
-answered: it joins no line, files no round, and waits until it is killed.
+  Both paths resolve from the launch directory: relay still opens ./notes.md
+  for the same task, but runs those fences in ./backend. --cwd does not change
+  the interactive terminal or --read. An invalid directory is an error.
+  Output appears below the fence and comes back in the diff. Running it again
+  replaces its previous output. Long output folds; if it spills to a file, the
+  block links to ~/.relay/<round>/run-N.log. A failed command ends with [exit N].
+  A reader can queue a fence behind another; a failure skips the rest of that
+  chain. Accepting does not wait for queued commands to finish.
 
-\`--plugin-dir\` prints the folder of relay's agent plugin: a Claude Code plugin
-(\`claude --plugin-dir <it>\`) and, in its pi/ folder, a pi extension
-(\`pi -e <it>/pi/index.ts\`).
+Reviewing a patch
+  A diff fence is editable. A line the reader adds without a diff marker comes
+  back below the patch as a file:line comment. Use more backticks around the
+  patch than any fence inside it; relay rejects a diff that would close early.
 
-Waiting for a human outlasts most command timeouts, and a queued relay waits
-longer still. If the harness running this puts a clock on a command, start relay
-in the background and read its output when it exits — a timeout that fires while
-the window is open costs the human's reply.
+Reading the reply
+  0  Sent: stdout contains the unified diff, or a no-changes message if the
+     reader sent the document unchanged. Agree also appends this line:
+     ${agreement}
+  1  Closed without replying: stdout is empty.
+  2  Bad usage, unreadable file, invalid --cwd or prematurely closed diff.
+
+Window and other modes
+  Documents share one window in arrival order. Closing it dismisses the queue.
+  Killing the calling process does not dismiss the window; a later reply is
+  still saved in ~/.relay/<round>/.
+  --priority [off]  The reader can move their worktree's documents to the front
+                    or remove that priority. Agents should not set it.
+  --read <round>    For the reader: serve a saved round by name or path, print
+                    its URL and wait. No new window, queue entry or round.
+  --plugin-dir      Print the agent plugin folder for claude --plugin-dir or
+                    pi -e <folder>/pi/index.ts.
 
   RELAY_NO_OPEN=1   serve the document but do not open a window
   RELAY_DEBUG=1     let the window's own output through to stderr
