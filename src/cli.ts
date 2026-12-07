@@ -36,8 +36,7 @@ Writing the document
   the document's directory; make sure the file exists before opening the window.
   For options, write one task-list item per choice, such as “- [ ] Yes”.
   Ctrl-J ticks or unticks the item. The reply includes the change to [x].
-  For detailed examples see relay-html, relay-images and relay-mermaid. For a
-  pull request review see relay-pr.
+  For detailed examples see relay-html, relay-images and relay-mermaid.
 
 Asking the reader to run a command
   Put one action per shell fence (sh, bash, zsh, shell or console). For example:

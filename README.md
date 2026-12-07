@@ -241,7 +241,7 @@ always stays; the next build removes the rest.
 
 `plugin/` makes an agent talk to you only through relay. It carries:
 
-- the skills `relay`, `relay-html`, `relay-images`, `relay-mermaid` and `relay-pr`;
+- the skills `relay`, `relay-html`, `relay-images` and `relay-mermaid`;
 - the Clear output style, which tells the agent that the terminal is not read
   and relay is the one channel to you;
 - for Claude Code, a hook that lets a plain `relay <file>` call run without
