@@ -89,8 +89,8 @@ export function diffNavigation(readFiles: (state: EditorState) => ReviewFiles) {
         else {
           const at = this.rows.indexOf(this.view.dom.ownerDocument.activeElement as HTMLButtonElement);
           let next: number;
-          if (event.key === "ArrowDown") next = (at + 1) % this.rows.length;
-          else if (event.key === "ArrowUp") next = (at - 1 + this.rows.length) % this.rows.length;
+          if (event.key === "ArrowDown" || event.key === "j") next = (at + 1) % this.rows.length;
+          else if (event.key === "ArrowUp" || event.key === "k") next = (at - 1 + this.rows.length) % this.rows.length;
           else if (event.key === "Home") next = 0;
           else if (event.key === "End") next = this.rows.length - 1;
           else return;
@@ -153,7 +153,7 @@ export function diffNavigation(readFiles: (state: EditorState) => ReviewFiles) {
         this.panel.hidden = false;
         this.toggle.setAttribute("aria-expanded", "true");
         this.label("▴");
-        this.hint.textContent = this.view.state.readOnly ? "↑↓ move · Enter jump" : "↑↓ move · Enter jump · Esc close";
+        this.hint.textContent = `↓/j ↑/k move · Enter jump${this.view.state.readOnly ? "" : " · Esc close"}`;
         this.focusRow(Math.max(0, this.files.findIndex(file => file.name === this.file?.name)));
         this.view.requestMeasure();
       }

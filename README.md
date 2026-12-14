@@ -155,8 +155,9 @@ the current file is marked. Repeated filenames share a row with combined counts
 and jump to their first header. Choose a row to jump there and close the list.
 `⌘O` opens the list for the diff under the cursor, in any mode, and in normal
 mode `]f` or `[f` jumps to the next or previous file without it. The button names `⌘O`, and
-the open list names its keys. Tab reaches the controls; arrow keys, Home and End move through the open list,
-and Enter or Space chooses a file. Toggle **N files** again or leave the list to
+the open list names its keys. Tab reaches the controls. In the open list, `j` or ↓
+moves down and `k` or ↑ moves up, wrapping at either end. Home and End move to the
+first and last files. Enter or Space chooses a file. Toggle **N files** again or leave the list to
 close it without jumping. Escape also closes it in an editable round. Long lists scroll within
 the panel, without widening the document.
 
