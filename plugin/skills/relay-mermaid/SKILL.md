@@ -1,18 +1,20 @@
 ---
 name: relay-mermaid
-description: How to draw a mermaid diagram or chart in a relay document — class diagrams, flowcharts, sequence diagrams, bar and line charts, pies, 2×2s, sankeys; what the window locks, how a broken diagram shows, and how big to make it. Read before putting a mermaid fence in relay. Use for "draw me a diagram", "a class diagram", "UML", "mermaid", "a sequence diagram", "a flowchart", "a chart", "a bar chart", "a pie".
+description: Author Mermaid diagrams and numeric charts in a Relay document (class diagrams, flowcharts, sequence diagrams, bar/line charts, pies, quadrant charts, sankeys). Read before putting a mermaid fence in Relay.
 ---
 
-# Mermaid diagrams in relay
+# Mermaid diagrams and charts in Relay
 
-- **No chart library, no JS of your own.** Mermaid is the one exception, and it
-  is relay's, not yours: a `mermaid` fence is drawn by the window itself.
-  Anything else is hand-written SVG or HTML/CSS (see relay-html).
+Use a `mermaid` fence for node-and-edge diagrams and numeric charts (Relay renders Mermaid natively; custom JavaScript and chart libraries are not allowed).
 
-A fence marked `mermaid` arrives as a picture, in a box like a table, in the
-window's colours. Mermaid does the layout, so there are no coordinates to get
-wrong — for a class diagram, a flowchart or a sequence diagram, this is the
-shortest way to a correct picture.
+## Diagram rules
+
+- **Supported types:** all Mermaid diagram types render (class diagrams, flowcharts, and sequence diagrams are tested in Relay).
+- **Locked styling:** Relay locks theme, colors, font, layout (`dagre`), and `securityLevel` (`strict`). Do not add `%%{init: …}%%` or `config:` directives — they are ignored. `style` and `classDef` still apply; pick colors from the `relay-html` palette.
+- **Verify syntax carefully:** a broken diagram stays as raw code with a red error line shown only to the user, not to the agent.
+- **Keep diagrams compact:** split large graphs (an 8-box `flowchart TD` can exceed window height) or use a table instead.
+- **Caret behavior:** `j`/`k` step over rendered diagrams; jumping into the fence shows source while the caret is inside, and editing it leaves it as source.
+- Classes with fields and no methods render an empty methods compartment (standard UML behavior).
 
 ```mermaid
 classDiagram
@@ -34,37 +36,16 @@ classDiagram
   PaymentMethod <|.. Card
 ```
 
-- **Every kind Mermaid knows is drawn.** Class diagrams, flowcharts and sequence
-  diagrams are the ones tested in the window.
-- **The look is locked.** The theme, the colours, the font, the layout (always
-  dagre) and `securityLevel` (`strict`) are relay's. A `%%{init: …}%%` line or a
-  `config:` header that sets them changes nothing, so do not write one. `style`
-  and `classDef` lines still paint; if you use them, take the colours from the
-  palette in relay-html.
-- **A broken diagram stays as code**, with one red line under the closing fence:
-  `diagram not drawn — line 97: Expecting 'STR', 'ALPHA', … got 'LINE'`. The
-  line number is the document's, so `:97` goes to it. **You never see that line;
-  the user does.** Write only syntax you are sure of — a broken fence costs the
-  user the picture.
-- **The caret works as for any block.** `j`/`k` step over it; `:17` or
-  `/pattern` gets into it, and it shows as code while the caret is there. Once
-  the fence is edited, it stays code.
-- **Keep it small.** An eight-box `flowchart TD` came out 990 px tall — more than
-  most windows show at once. Split a big picture, or say it in a table.
-- A class with fields and no methods still gets an empty methods box. That is
-  UML's three parts, and GitHub draws it the same way — not a mistake to fix.
-
 ## Charts
 
-Mermaid also draws charts from numbers, in the window's colours. Reach for one
-when the point is a contrast in numbers; it beats hand-built HTML bars.
+Prefer Mermaid charts over hand-built HTML bars when contrasting numbers:
 
-| Numbers | Chart |
+| Data shape | Mermaid type |
 | --- | --- |
-| compared across items, or over time | `xychart-beta` — `bar` and `line` |
-| shares of a whole | `pie` |
-| items placed on two scales, a 2×2 | `quadrantChart` |
-| a quantity splitting into flows | `sankey-beta` |
+| Comparison across items or time | `xychart-beta` (`bar`, `line`) |
+| Shares of a whole | `pie` |
+| Two-axis 2×2 placement | `quadrantChart` |
+| Quantity splitting into flows | `sankey-beta` |
 
 ```mermaid
 xychart-beta
@@ -75,16 +56,13 @@ xychart-beta
   line [88, 76, 600]
 ```
 
-- Each series takes the next colour in a fixed order — blue, peach, green,
-  mauve — so a bar chart and a pie of the same numbers match.
-- Quote every label with a space in it. Say where the numbers come from:
-  measured, estimated or made up.
-- `quadrant-1` is the top right, then counter-clockwise: 2 top left, 3 bottom
-  left, 4 bottom right. Points are `Name: [x, y]`, both from 0 to 1.
-- `sankey-beta` takes CSV rows, `source,target,value`, with no indent.
+- Series colors follow a fixed order: blue, peach, green, mauve.
+- Quote every label containing a space, and state the data source (measured, estimated, or illustrative).
+- In `quadrantChart`, `quadrant-1` is top-right, then counter-clockwise (`2` top-left, `3` bottom-left, `4` bottom-right), with coordinates `Name: [x, y]` in `0..1`.
+- In `sankey-beta`, write unindented CSV rows: `source,target,value`.
 
-## Before you launch
+## Pre-launch checklist
 
-- Mermaid written in syntax you are sure of, with no `%%{init}%%` line.
-- A chart's numbers say where they come from.
-- Colours from the palette in relay-html.
+- Valid Mermaid syntax with no `%%{init}%%` or `config:` header.
+- Compact layout that fits in the window.
+- Every chart states where its numbers came from, and any custom `style`/`classDef` uses the `relay-html` palette.
