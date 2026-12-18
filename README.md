@@ -310,6 +310,9 @@ queue with it.
 `RELAY_PREFILL=<file>` opens the editor on `<file>` while still diffing against
 the document — so the diff view can be looked at without typing into it.
 
+A page that hosts the window can call `window.relayText()` to read what the
+editor holds right now, unsaved keystrokes included.
+
 Every relay is kept in `~/.relay/<timestamp>-<slug>/` — the agent only gets a
 diff back, so what it was diffed against has to live somewhere. Beside it,
 `~/.relay/tasks/<task>-<hash>/` says which of those rounds are one task, a symlink

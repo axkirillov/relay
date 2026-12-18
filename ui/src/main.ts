@@ -589,6 +589,7 @@ async function boot() {
   });
 
   draft = draftKeeper(start, () => view.state.doc.toString(), postDraft, showUnsaved);
+  (window as unknown as { relayText: () => string }).relayText = () => view.state.doc.toString();
   view.focus();
   bridge?.onTerminalOutput((text) => {
     if (reading) return note("this document is read-only");
