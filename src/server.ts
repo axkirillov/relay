@@ -32,6 +32,9 @@ export type Relay = {
 
 export type Options = {
   fences?: FenceFolder;
+  cwd?: string;
+  keymap?: "vim" | "standard";
+  lineNumbers?: boolean;
   onDraft?: (text: string) => void;
   behind?: () => number;
   framed?: boolean;
@@ -56,6 +59,7 @@ export async function serve(
 
   const images = await localImages(source, doc);
   let opening = prefill;
+  const acceptance = { taken: false };
   const running = new Set<Running>();
   let runs = 0;
   const statuses = new Map<number, number | null>();
@@ -63,9 +67,13 @@ export async function serve(
   const ttys = new Map<number, Session>();
 
   const server = createServer((req, res) => {
+    const host = `127.0.0.1:${req.socket.localPort}`;
+    if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== `http://${host}`)) {
+      return send(res, 403, "text/plain", "invalid origin");
+    }
     const path = (req.url ?? "/").split("?")[0];
 
-    if (req.method === "GET" && path === "/") return send(res, 200, "text/html; charset=utf-8", page(source, opts.framed, opts.readOnly));
+    if (req.method === "GET" && path === "/") return send(res, 200, "text/html; charset=utf-8", page(source, opts.framed, opts.readOnly, { keymap: opts.keymap, lineNumbers: opts.lineNumbers, queued: !!opts.behind }));
     if (req.method === "GET" && path === "/doc") return send(res, 200, "text/markdown; charset=utf-8", doc);
     if (req.method === "GET" && path === "/prefill") return send(res, 200, "text/markdown; charset=utf-8", opening);
     if (req.method === "GET" && path === "/assets/relay.js") {
@@ -113,7 +121,7 @@ export async function serve(
     }
     if (req.method === "POST" && path === "/accept") {
       if (opts.readOnly) return send(res, 409, "text/plain", "this round is being read, not answered");
-      return handleAccept(req, res, settle, (waiting, finished) => {
+      return handleAccept(req, res, acceptance, settle, (waiting, finished) => {
         if (waiting.length) {
           const plan: QueuePlan = {
             ...fences,
@@ -179,7 +187,7 @@ export async function serve(
           if (!command.trim()) return send(res, 400, "text/plain", "no command");
           const id = ++runs;
           try {
-            ttys.set(id, interactive(command, process.cwd(), columns(req)));
+            ttys.set(id, interactive(command, opts.cwd ?? process.cwd(), columns(req)));
           } catch (err) {
             return send(res, 503, "text/plain", `relay could not run it: ${(err as Error).message}`);
           }
@@ -405,11 +413,10 @@ function sendLocal(res: ServerResponse, images: Images, index: string) {
   );
 }
 
-let taken = false;
-
 function handleAccept(
   req: IncomingMessage,
   res: ServerResponse,
+  acceptance: { taken: boolean },
   settle: (reply: Reply) => void,
   letGo: (waiting: Waiting[], finished: Record<number, boolean>) => void,
 ) {
@@ -428,7 +435,7 @@ function handleAccept(
 
   req.on("end", () => {
     if (res.writableEnded) return;
-    if (taken) return send(res, 409, "text/plain", "already accepted");
+    if (acceptance.taken) return send(res, 409, "text/plain", "already accepted");
     const body = Buffer.concat(chunks).toString("utf8");
     let doc = body;
     let waiting: Waiting[] = [];
@@ -448,11 +455,11 @@ function handleAccept(
         return send(res, 400, "text/plain", "invalid queued commands");
       }
     }
-    taken = true;
+    acceptance.taken = true;
     try {
       letGo(waiting, finished);
     } catch (err) {
-      taken = false;
+      acceptance.taken = false;
       return send(res, 500, "text/plain", `could not hand off queued commands: ${(err as Error).message}`);
     }
     res.writeHead(204).end(() => settle({ doc, agreed }));

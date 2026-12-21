@@ -53,11 +53,13 @@ const bridge = bridged.relayBridge;
 
 let view: EditorView;
 let sending = false;
-let currentMode = "normal";
+const standard = document.body.hasAttribute("data-standard");
+let currentMode = standard ? "insert" : "normal";
 const help = shortcutHelp(() => view?.focus());
 
 function showContext(state: EditorState) {
   const action = contextAction(state, currentMode, reading, !!bridge?.openFile);
+  document.getElementById("context-action")!.hidden = standard && action.kind === "normal";
   document.getElementById("context-key")!.textContent = action.key;
   document.getElementById("context-label")!.textContent = action.label;
 }
@@ -548,7 +550,7 @@ async function boot() {
     fetch("/local").then((r) => (r.ok ? (r.json() as Promise<Images>) : {})),
   ]);
   const diagrams = await drawDiagrams(original);
-  bindVim(original);
+  if (!standard) bindVim(original);
   const pasted = new Set<string>();
 
   view = new EditorView({
@@ -556,10 +558,10 @@ async function boot() {
     state: EditorState.create({
       doc: start,
       extensions: [
-        vim(),
+        standard ? [] : vim(),
         reading ? EditorState.readOnly.of(true) : [],
         history(),
-        lineNumbers({ formatNumber: (n, state) => reviewNumber(state, n) ?? String(n) }),
+        document.body.hasAttribute("data-unnumbered") ? [] : lineNumbers({ formatNumber: (n, state) => reviewNumber(state, n) ?? String(n) }),
         drawSelection(),
         highlightSpecialChars(),
         EditorView.lineWrapping,
@@ -603,7 +605,7 @@ async function boot() {
   getCM(view)?.on("vim-mode-change", (e: { mode: string; subMode?: string }) =>
     showMode(e.mode, e.subMode),
   );
-  showMode("normal");
+  showMode(currentMode);
   document.getElementById("context-action")!.addEventListener("mousedown", (event) => event.preventDefault());
   document.getElementById("context-action")!.addEventListener("click", useContext);
   if (!reading) {
@@ -670,7 +672,7 @@ async function boot() {
   );
 
   diagramMenu(note, () => view.focus());
-  watchQueue();
+  if (!document.body.hasAttribute("data-standalone")) watchQueue();
 
   window.addEventListener("pagehide", () => {
     if (sending || reading) return;

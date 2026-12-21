@@ -23,3 +23,5 @@ jobs:
       - run: pnpm run smoke
       - run: pnpm run smoke:queue-handoff
       - run: pnpm --filter @axkirillov/relay-contract run build
+      - run: pnpm --filter @axkirillov/relay-document run build
+      - run: node packages/document/document.test.mjs

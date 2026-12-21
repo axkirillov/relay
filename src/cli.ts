@@ -1,23 +1,21 @@
 import { readFile } from "node:fs/promises";
-import { relative, resolve } from "node:path";
+import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import * as priority from "@axkirillov/relay-contract/priority";
 import * as queue from "@axkirillov/relay-contract/queue";
 import { read as readRound, type Round } from "@axkirillov/relay-contract/round";
 import * as tasks from "@axkirillov/relay-contract/task";
-import { createTwoFilesPatch, structuredPatch } from "diff";
+import { agreement, openDocument } from "../packages/document/index.ts";
 
 import { holdBuild } from "./builds.js";
 import { clientOf, detach, reportTo, sessionOf, spoolOf } from "./detach.js";
-import { commentReport, earlyCloses } from "./diff.js";
+import { earlyCloses } from "./diff.js";
 import { documentArgs, fenceFolder, type FenceFolder } from "./fence-folder.js";
 import { scratchDir } from "./run.js";
 import { serve } from "./server.js";
 import * as storage from "./storage.js";
 import { attend } from "./window.js";
-
-const agreement = "the user agrees with the agent's proposals";
 
 const usage = `relay [--cwd <directory>] <file.md>
 relay --priority [off]
@@ -207,7 +205,11 @@ const store = storage.open(path, sent);
 tasks.note(task, store.id);
 const turn = process.env.RELAY_NO_OPEN ? null : queue.enter(store.id, path, task, { client: clientOf(), session: sessionOf() });
 
-const relay = await serve(path, sent, prefill, () => store.dir, {
+const relay = await openDocument({
+  file: path,
+  text: sent,
+  prefill,
+  logs: () => store.dir,
   fences,
   onDraft: store.draft,
   behind: () => turn?.behind() ?? 0,
@@ -226,7 +228,7 @@ if (turn?.ahead) process.stderr.write(`relay: queued behind ${turn.ahead} — wa
 
 const screen = turn ? attend(turn, relay.url, !!process.env.RELAY_DEBUG) : null;
 
-const accepted = relay.accepted.then(({ doc, agreed }) => ({ edited: doc, agreed }));
+const accepted = relay.answer;
 const dismissed: Promise<null> = screen ? screen.closed.then(() => null) : new Promise(() => {});
 
 let outcome = await Promise.race([accepted, dismissed]);
@@ -246,21 +248,10 @@ if (outcome === null) {
   );
   process.exitCode = 1;
 } else {
-  const rel = relative(process.cwd(), path);
-  const name = !rel || rel.startsWith("..") ? path : rel;
-  const patch = clean(createTwoFilesPatch(name, name, sent, outcome.edited));
-  store.finish(outcome.edited, patch);
-
-  const changed = structuredPatch(name, name, sent, outcome.edited).hunks.length > 0;
-  process.stdout.write(changed ? patch : "no changes — the human accepted the document as written\n");
-  if (changed) process.stdout.write(commentReport(outcome.edited));
-  if (outcome.agreed) process.stdout.write(`\n${agreement}\n`);
+  store.finish(outcome.edited, outcome.patch);
+  process.stdout.write(outcome.report);
 }
 
 function wait(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
-}
-
-function clean(patch: string): string {
-  return patch.replace(/^(Index:.*\n)?={10,}\n/, "");
 }

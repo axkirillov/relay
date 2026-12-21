@@ -3,7 +3,9 @@ import { basename } from "node:path";
 import { paletteRules } from "./palette.ts";
 import { loadTheme } from "./theme.ts";
 
-export function page(source: string, framed = false, readOnly = false): string {
+type PageOptions = { keymap?: "vim" | "standard"; lineNumbers?: boolean; queued?: boolean };
+
+export function page(source: string, framed = false, readOnly = false, options: PageOptions = {}): string {
   const theme = loadTheme();
   return `<!doctype html>
 <html lang="en">
@@ -53,6 +55,7 @@ export function page(source: string, framed = false, readOnly = false): string {
   #queue:empty { display: none; }
   #context-action { flex: 0 0 auto; padding: 0; color: var(--dim); }
   #context-action:hover { text-decoration: none; color: var(--fg); }
+  body[data-standard] #mode, body[data-standard] #help { display: none; }
   #mode { flex: 0 0 auto; min-width: 7ch; white-space: nowrap; font-weight: 600; color: var(--dim); }
   #mode.insert { color: var(--working); }
   #mode.visual { color: var(--needs); }
@@ -113,7 +116,7 @@ export function page(source: string, framed = false, readOnly = false): string {
   #overlay[data-tone="error"] .mark { color: var(--removed); }
 </style>
 </head>
-<body${readOnly ? " data-read" : ""}>
+<body${readOnly ? " data-read" : ""}${options.keymap === "standard" ? " data-standard" : ""}${options.lineNumbers === false ? " data-unnumbered" : ""}${options.queued === false ? " data-standalone" : ""}>
   ${framed ? "" : `<header>
     <span class="name">${escape(basename(source))}</span>
     <span>· the agent is waiting</span>

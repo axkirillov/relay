@@ -109,6 +109,12 @@ importers:
         specifier: ^5.9.2
         version: 5.9.3
 
+  packages/document:
+    dependencies:
+      node-pty:
+        specifier: ^1.1.0
+        version: 1.1.0
+
 packages:
 
   '@antfu/install-pkg@2.1.0':
