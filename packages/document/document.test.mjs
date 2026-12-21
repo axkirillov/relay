@@ -8,11 +8,12 @@ const dir = mkdtempSync(join(tmpdir(), "relay-document-"));
 process.env.RELAY_QUEUE_DIR = join(dir, "queue");
 const options = { file: join(dir, "note.md"), text: "hello\n", logs: () => dir, framed: true };
 const first = await openDocument(options);
-const second = await openDocument({ ...options, keymap: "standard", lineNumbers: false });
+const second = await openDocument({ ...options, keymap: "standard", lineNumbers: false, footer: false });
 try {
   const page = await fetch(second.url).then(r => r.text());
   assert.doesNotMatch(page, /<header>/);
-  assert.match(page, /data-standard data-unnumbered data-standalone/);
+  assert.match(page, /data-standard data-unnumbered data-standalone data-footless/);
+  assert.doesNotMatch(await fetch(first.url).then(r => r.text()), /<body[^>]*data-footless/);
   for (const asset of ["relay.js", "relay.css", "mermaid.js"]) {
     const response = await fetch(first.url + "assets/" + asset);
     assert.equal(response.status, 200);

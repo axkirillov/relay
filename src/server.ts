@@ -35,6 +35,7 @@ export type Options = {
   cwd?: string;
   keymap?: "vim" | "standard";
   lineNumbers?: boolean;
+  footer?: boolean;
   onDraft?: (text: string) => void;
   behind?: () => number;
   framed?: boolean;
@@ -73,7 +74,7 @@ export async function serve(
     }
     const path = (req.url ?? "/").split("?")[0];
 
-    if (req.method === "GET" && path === "/") return send(res, 200, "text/html; charset=utf-8", page(source, opts.framed, opts.readOnly, { keymap: opts.keymap, lineNumbers: opts.lineNumbers, queued: !!opts.behind }));
+    if (req.method === "GET" && path === "/") return send(res, 200, "text/html; charset=utf-8", page(source, opts.framed, opts.readOnly, { keymap: opts.keymap, lineNumbers: opts.lineNumbers, queued: !!opts.behind, footer: opts.footer }));
     if (req.method === "GET" && path === "/doc") return send(res, 200, "text/markdown; charset=utf-8", doc);
     if (req.method === "GET" && path === "/prefill") return send(res, 200, "text/markdown; charset=utf-8", opening);
     if (req.method === "GET" && path === "/assets/relay.js") {

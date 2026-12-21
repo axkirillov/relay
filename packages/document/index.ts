@@ -17,6 +17,7 @@ export type DocumentOptions = {
   framed?: boolean;
   keymap?: "standard" | "vim";
   lineNumbers?: boolean;
+  footer?: boolean;
   onDraft?: (text: string) => void;
   behind?: () => number;
 };
