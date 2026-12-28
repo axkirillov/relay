@@ -32,7 +32,8 @@ Writing the document
   Markdown tables, HTML blocks, inline SVG and mermaid fences render in place.
   Put an image on its own line: ![alt](shot.png). Relative image paths start at
   the document's directory; make sure the file exists before opening the window.
-  For options, write one task-list item per choice, such as “- [ ] Yes”.
+  When asking a question, write one task-list item per choice: “- [ ] No”.
+  Preselect the choice you recommend: “- [x] Yes”.
   Ctrl-J ticks or unticks the item. The reply includes the change to [x].
   For detailed examples see relay-html and relay-mermaid.
 

@@ -379,7 +379,8 @@ between the brackets. That swap is the whole answer: the diff carries
 `-- [ ] yes` / `+- [x] yes`, which cannot be misread, and nothing else about the
 document changes, so words written beside the list come back too. There is no
 radio button, because `( )` is not markdown and "pick one" is the agent's to say
-in the question. Clicking the box itself still does not tick it; the contextual
+in the question. The agent ticks the choice it recommends before sending, so a
+document sent back unchanged accepts that choice. Clicking the box itself still does not tick it; the contextual
 footer's Tick or Untick button is the explicit mouse action for the cursor's
 line. A box inside a code fence is code, not a box.
 The caret between the brackets shows them as text, so they can still be edited

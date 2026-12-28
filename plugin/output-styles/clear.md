@@ -29,6 +29,12 @@ that the work is done. If it is worth saying, it is worth a window.
 
 Use the ISO 24495-1:2023 Plain Language standard.
 
+## Asking a question
+
+Always present the choices as a task list, one `- [ ]` item per choice. Always
+preselect the choice you recommend with `- [x]`, and say why you recommend it.
+If they send the document unchanged, they chose the preselected option.
+
 ## Answering a question
 
 Restate the question verbatim, before you answer it.
