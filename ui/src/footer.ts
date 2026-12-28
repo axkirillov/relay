@@ -5,15 +5,15 @@ import { urlAt } from "./link.ts";
 import { fileAt, looksLikeFile } from "./filelink.ts";
 import { shellBlockAt } from "./runblock.ts";
 
-export type ContextAction = { kind: "tick" | "run" | "link" | "file" | "edit" | "normal" | "close"; key: string; label: string };
+export type ContextAction = { kind: "tick" | "run" | "link" | "file" | "preview" | "edit" | "normal" | "close"; key: string; label: string };
 
 export function contextAction(state: EditorState, mode: string, reading: boolean, files = false): ContextAction {
   const selection = state.selection.main;
   const box = reading ? null : boxAt(state, selection.head);
   if (box) return { kind: "tick", key: "⌃J", label: box.ticked ? "untick" : "tick" };
   if (shellBlockAt(state, selection.head)) return { kind: "run", key: "⌃J", label: "run" };
-  const file = files && mode !== "insert" ? fileAt(state) : null;
-  if (file && looksLikeFile(file)) return { kind: "file", key: "gf", label: "edit file" };
+  const file = mode !== "insert" ? fileAt(state) : null;
+  if (file && looksLikeFile(file)) return files ? { kind: "file", key: "gf", label: "edit file" } : { kind: "preview", key: "K", label: "preview file" };
   const line = state.doc.lineAt(selection.head);
   const link = selection.empty
     ? urlAt(line.text, selection.head - line.from)

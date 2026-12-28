@@ -9,6 +9,7 @@ import type { FenceFolder } from "./fence-folder.ts";
 import { contentType, type Images, extensionOf, keepPasted, localImages } from "./images.js";
 import { launch, openable, opener } from "./open.js";
 import { page } from "./page.js";
+import { preview } from "./preview.js";
 import { interactive, type Session } from "./pty.js";
 import type { QueuePlan, Waiting } from "./queue-worker.js";
 import { maxOutputBytes, type Running, start, tilde } from "./run.js";
@@ -230,6 +231,16 @@ export async function serve(
         ttys.delete(id);
         return res.writeHead(204).end();
       }
+    }
+    if (req.method === "POST" && path === "/preview") {
+      return read(req, maxCommandBytes).then(
+        (wanted) =>
+          preview(wanted, fences.cwd, source).then(
+            (file) => send(res, 200, "application/json; charset=utf-8", JSON.stringify(file)),
+            (err: Error) => send(res, 404, "text/plain; charset=utf-8", err.message),
+          ),
+        () => send(res, 413, "text/plain", "too long to be a path"),
+      );
     }
     if (req.method === "POST" && path === "/open") return handleOpen(req, res);
 

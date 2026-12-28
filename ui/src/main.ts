@@ -26,6 +26,7 @@ import { liveDiff, type Stats } from "./livediff";
 import { foldOutput, opened, refold } from "./outfold";
 import { followRendered, type Images, isRendering, renderBlocks, selectWords, setRendering } from "./render";
 import { pasteImages } from "./paste";
+import { filePreview } from "./preview";
 import { restore } from "./restore";
 import { neighbourShellBlock, setSink, shellBlockAt, sink, startOutput } from "./runblock";
 import { queueAfter } from "./runqueue";
@@ -56,6 +57,8 @@ let sending = false;
 const standard = document.body.hasAttribute("data-standard");
 let currentMode = standard ? "insert" : "normal";
 const help = shortcutHelp(() => view?.focus());
+const preview = filePreview(note, () => view?.focus());
+const dialogOpen = () => help.isOpen() || preview.isOpen();
 
 function showContext(state: EditorState) {
   const action = contextAction(state, currentMode, reading, !!bridge?.openFile);
@@ -71,6 +74,7 @@ function useContext() {
   else if (action.kind === "tick") toggleAtCursor(view);
   else if (action.kind === "link") void openLink();
   else if (action.kind === "file") void openFileAtCursor();
+  else if (action.kind === "preview") previewAtCursor();
   else if (action.kind === "close") window.close();
   else {
     const cm = getCM(view);
@@ -248,7 +252,7 @@ function latestRun(): number | null {
 }
 
 function runInteractive() {
-  if (choiceEl.dataset.show !== undefined || help.isOpen() || sending) return;
+  if (choiceEl.dataset.show !== undefined || dialogOpen() || sending) return;
   ttys.toggle();
 }
 
@@ -289,7 +293,7 @@ function chooseRun(command: string): Promise<"queue" | "parallel" | "cancel"> {
 }
 
 async function runAtCursor() {
-  if (choiceEl.dataset.show !== undefined || help.isOpen() || sending) return;
+  if (choiceEl.dataset.show !== undefined || dialogOpen() || sending) return;
   const preview = shellBlockAt(view.state, view.state.selection.main.head);
   if (!preview) return note("no command here — put the cursor in a ```sh block");
   const predecessorId = tail ? tailId : [...inFlight.keys()].at(-1) ?? null;
@@ -424,8 +428,14 @@ async function openFileAtCursor() {
   await openFile(reference);
 }
 
+function previewAtCursor() {
+  const reference = fileAt(view.state);
+  if (!reference) return note("no file under the cursor");
+  void preview.open(reference);
+}
+
 async function openFile(reference: FileReference) {
-  if (!bridge?.openFile) return note("linked files cannot be opened from this window");
+  if (!bridge?.openFile) return preview.open(reference);
   try {
     const answer = await bridge.openFile(reference);
     if (!answer.ok) note(answer.why ?? "the file could not be opened");
@@ -518,6 +528,10 @@ function bindVim(original: string) {
   Vim.defineAction("relayOpenFile", () => void openFileAtCursor());
   Vim.mapCommand("gf", "action", "relayOpenFile", {}, { context: "normal" });
   Vim.mapCommand("gf", "action", "relayOpenFile", {}, { context: "visual" });
+
+  Vim.defineAction("relayPreviewFile", previewAtCursor);
+  Vim.mapCommand("K", "action", "relayPreviewFile", {}, { context: "normal" });
+  Vim.mapCommand("K", "action", "relayPreviewFile", {}, { context: "visual" });
 
   copyToClipboard();
 }
@@ -618,7 +632,7 @@ async function boot() {
   window.addEventListener(
     "keydown",
     (e) => {
-      if (help.isOpen() || ttys.inside(e.target) || !e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.key.toLowerCase() !== "o") return;
+      if (dialogOpen() || ttys.inside(e.target) || !e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.key.toLowerCase() !== "o") return;
       e.preventDefault();
       e.stopPropagation();
       if (!pickReviewFile(view)) note("no file list here — put the cursor in a diff with 2 or more files");
@@ -629,7 +643,7 @@ async function boot() {
   window.addEventListener(
     "keydown",
     (e) => {
-      if (reading || help.isOpen() || ttys.inside(e.target) || !e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if (reading || dialogOpen() || ttys.inside(e.target) || !e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       const key = e.key.toLowerCase();
       if (key !== "s" && !(key === "a" && currentMode !== "insert")) return;
       e.preventDefault();
@@ -642,7 +656,7 @@ async function boot() {
   window.addEventListener(
     "keydown",
     (e) => {
-      if (help.isOpen() || !e.ctrlKey || e.metaKey || e.altKey) return;
+      if (dialogOpen() || !e.ctrlKey || e.metaKey || e.altKey) return;
       const key = e.key.toLowerCase();
 
       if (key === "j" && e.shiftKey) {

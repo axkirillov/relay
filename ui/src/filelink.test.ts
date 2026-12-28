@@ -35,5 +35,5 @@ assert.deepEqual(contextAction(state("Read `src/m|ain.ts:2`"), "normal", false, 
 assert.equal(contextAction(state("|Some prose"), "normal", false, true).kind, "edit");
 assert.equal(contextAction(state("|src/main.ts"), "insert", false, true).kind, "normal");
 assert.equal(contextAction(state("|src/main.ts"), "normal", true, true).kind, "file");
-assert.equal(contextAction(state("|src/main.ts"), "normal", false, false).kind, "edit");
+assert.equal(contextAction(state("|src/main.ts"), "normal", false, false).kind, "preview");
 console.log("ok file references, Markdown destinations, positions, selection and gf hints");

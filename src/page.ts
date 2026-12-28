@@ -73,6 +73,12 @@ export function page(source: string, framed = false, readOnly = false, options: 
   #help-dialog dd { margin: 0; color: var(--said); }
   #help-dialog .note { margin: 14px 0 0; }
 
+  #preview-dialog { width: min(110ch, 94%); height: 80vh; padding-bottom: 0; box-sizing: border-box; overflow: hidden; }
+  #preview-dialog[open] { display: flex; flex-direction: column; }
+  #preview-dialog::backdrop { background: var(--scrim); }
+  #preview-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #preview-body { flex: 1; min-height: 0; }
+
   #run-choice {
     position: fixed;
     inset: 0;
@@ -160,7 +166,8 @@ export function page(source: string, framed = false, readOnly = false, options: 
       <dt><kbd>:q</kbd></dt><dd>Close without replying</dd>
       <dt><kbd>:res</kbd></dt><dd>Restore this line or the selected lines</dd>
       <dt><kbd>⌘V</kbd></dt><dd>Paste a copied image or screenshot on a line of its own</dd>`}
-      <dt><kbd>gf</kbd></dt><dd>Edit the linked file in Neovim</dd>
+      <dt><kbd>gf</kbd></dt><dd>Edit the linked file in the app hosting this window, or preview it</dd>
+      <dt><kbd>K</kbd></dt><dd>Preview the file under the cursor</dd>
       <dt><kbd>gx</kbd></dt><dd>Open the web link in normal or visual mode</dd>
       <dt><kbd>y</kbd></dt><dd>Yank to the system clipboard</dd>
       <dt><kbd>⌘O</kbd></dt><dd>Open the file list of the diff under the cursor</dd>
@@ -178,6 +185,13 @@ export function page(source: string, framed = false, readOnly = false, options: 
     </dl>
     <p class="note">${readOnly ? "Commands run in this round's original worktree; the saved round stays unchanged." : "Accepting does not stop running or queued commands. Their output and report paths are included in your reply. It does stop live terminals, and keeps what was on their screen."}</p>
     <div class="keys"><span class="spacer"></span><button id="help-close" class="action" type="button" autofocus><kbd>esc</kbd> ${readOnly ? "back to round" : "close"}</button></div>
+  </dialog>
+
+  <dialog id="preview-dialog" class="card" aria-labelledby="preview-title">
+    <div class="label">file preview</div>
+    <div class="subject" id="preview-title"></div>
+    <div id="preview-body"></div>
+    <div class="keys"><span><kbd>j k</kbd> scroll</span><span><kbd>⌃D ⌃U</kbd> half a page</span><span><kbd>g G</kbd> ends</span><span class="spacer"></span><button id="preview-close" class="action" type="button"><kbd>esc</kbd> close</button></div>
   </dialog>
 
   <div id="run-choice" class="scrim" role="dialog" aria-modal="true" aria-label="Run command">

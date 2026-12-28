@@ -178,8 +178,16 @@ Put the cursor on a plain path or Markdown file link and press `gf`, or select a
 path in visual mode. `src/main.ts:42:7` and `src/main.ts#L42` include a position.
 Quote paths containing spaces or put them in backticks. Rendered local links and
 `file://` links also open this way. relay hands the path to
-`relayBridge.openFile` when the page has a `relayBridge`; without one, the footer says
-that linked files cannot be opened from this window.
+`relayBridge.openFile` when the page has a `relayBridge`; without one, it previews the file.
+
+## K previews a file
+
+Put the cursor on a path and press `K` to read that file over the document, coloured
+and scrolled to its line. It takes the same paths as `gf`. A relative path is looked for
+in the folder the document's commands run in, then at the root of that folder's Git
+checkout, then beside the document. A diff's `a/` or `b/` prefix may stay on. `j`, `k`,
+`⌃D`, `⌃U`, `g` and `G` scroll; Escape, `q` or `K` closes it. The preview is read-only,
+adds nothing to your reply, and refuses binary files and files over 2 MB.
 
 ## The terminal
 

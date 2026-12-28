@@ -646,6 +646,17 @@ the same thing.
 
 **No link, nothing opened**: a line in the footer and no more.
 
+## `K` shows the file
+
+`src/main.ts:42` in a sentence asks the reader to trust the agent's account of line 42.
+`K`, vim's key for looking up the word under the cursor, shows the file itself over the
+document. `gf` edits where a host can; where none can, it previews too. The page is
+sandboxed, so the CLI reads the file, only when asked, and only a regular text file of
+at most 2 MB. The preview never enters the document, so it cannot reach the diff.
+
+The footer offers `K` on a path only when the window cannot edit files, because there
+`gf` is the better action and the footer shows one.
+
 ## Window
 
 - Full display height, roughly 60% of display width, centred.
