@@ -29,6 +29,7 @@
     "check": "tsc --noEmit",
     "test": "for t in ui/src/*.test.ts src/*.test.ts packages/contract/src/*.test.ts plugin/hooks/*.test.mjs plugin/pi/*.test.ts; do echo \"— $t\"; node --no-warnings \"$t\" || exit 1; done",
     "smoke": "bash scripts/smoke.sh",
+    "smoke:package": "bash scripts/package.sh",
     "smoke:open": "bash scripts/open.sh",
     "smoke:queue": "bash scripts/queue.sh",
     "smoke:priority": "bash scripts/priority.sh",

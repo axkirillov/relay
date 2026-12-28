@@ -1,0 +1,27 @@
+{
+  "name": "@axkirillov/relay",
+  "version": "0.2.0",
+  "description": "A CLI that hands a markdown document to a human and blocks until they answer.",
+  "license": "MIT",
+  "author": "Aleksandr Kirillov",
+  "homepage": "https://github.com/axkirillov/relay#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/axkirillov/relay.git",
+    "directory": "packages/relay"
+  },
+  "bugs": "https://github.com/axkirillov/relay/issues",
+  "keywords": ["ai-agents", "claude-code", "human-in-the-loop", "markdown", "vim"],
+  "type": "module",
+  "engines": { "node": ">=22.12" },
+  "os": ["darwin", "linux"],
+  "bin": { "relay": "dist/release/app/relay.js" },
+  "files": ["dist", "plugin"],
+  "dependencies": { "electron": "^43.3.0" },
+  "optionalDependencies": { "node-pty": "^1.1.0" },
+  "scripts": {
+    "build": "cd ../.. && node packages/relay/build.mjs",
+    "prepack": "pnpm run build"
+  },
+  "publishConfig": { "access": "public" }
+}
