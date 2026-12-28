@@ -30,7 +30,7 @@ for (const document of [waiting, framed, reading]) {
   assert.ok(document.includes('<dialog id="help-dialog" class="card" aria-labelledby="help-title">'));
   assert.ok(document.includes('aria-haspopup="dialog" aria-controls="help-dialog"'));
   assert.ok(document.includes("Open the web link in normal or visual mode"));
-  assert.ok(document.includes("Edit the linked file in Neovim"));
+  assert.ok(document.includes("Edit the linked file in the app hosting this window, or preview it"));
   assert.ok(document.includes("Run the shell block under the cursor"));
   assert.ok(document.includes("Toggle rendered blocks and source"));
   assert.ok(!document.includes('id="term"'));
