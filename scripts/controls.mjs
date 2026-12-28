@@ -156,7 +156,7 @@ try {
   await until(async () => (await text(".cm-relay-preview-line"))?.includes("value120 "), "marked line");
   assert.ok(await js(`(() => { const line = document.querySelector(".cm-relay-preview-line").getBoundingClientRect(), box = document.querySelector("#preview-body").getBoundingClientRect(); return line.top >= box.top && line.bottom <= box.bottom; })()`));
   assert.ok((await text("#preview-title")).endsWith("notes/sample.ts:120"));
-  assert.ok(await js('new Set([...document.querySelectorAll(".cm-relay-preview-line span")].map(e => getComputedStyle(e).color)).size >= 2'));
+  await until(() => js('new Set([...document.querySelectorAll(".cm-relay-preview-line span")].map(e => getComputedStyle(e).color)).size >= 2'), "syntax colours");
   await key("s", 4);
   assert.equal(relay.exitCode, null);
   await shot("preview");

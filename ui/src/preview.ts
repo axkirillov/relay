@@ -6,7 +6,7 @@ import { languageForPath } from "./languages.ts";
 import { markdownHighlight, theme } from "./theme.ts";
 
 const previewTheme = EditorView.theme({
-  ".cm-scroller": { maxWidth: "none", overflowX: "auto" },
+  ".cm-scroller": { maxWidth: "none" },
   ".cm-content": { padding: "0" },
   ".cm-relay-preview-line": { backgroundColor: "color-mix(in srgb, var(--ref) 18%, transparent)" },
 });
@@ -66,6 +66,7 @@ export function filePreview(note: (text: string) => void, focusEditor: () => voi
         EditorState.readOnly.of(true),
         EditorView.editable.of(false),
         lineNumbers(),
+        EditorView.lineWrapping,
         drawSelection(),
         language ? [language] : [],
         markdownHighlight,
