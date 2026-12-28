@@ -2,7 +2,7 @@
 
 ## What it is
 
-An MCP tool that hands a document to a human and blocks until they reply. The
+A command that hands a document to a human and blocks until they reply. The
 human edits it freely in a vim-modal editor; their edits are highlighted live
 against the original, and the agent gets back a **diff**.
 
