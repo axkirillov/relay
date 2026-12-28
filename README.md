@@ -1,34 +1,32 @@
 # relay
 
-**Your coding agent sends you a document. You edit it. The agent gets the diff.**
+Relay is a CLI that opens a markdown document from your coding agent in a local window and waits for your reply. Instead of comment threads or approval forms, you edit the document directly and Relay returns your changes to the agent as a unified diff.
 
 ![An agent asks a question in Relay. The person runs a command in the document, ticks an option, rewrites a line and sends it. The agent receives a unified diff.](docs/demo.gif)
 
-Relay is a command that opens a markdown document in a window and waits until you answer. There are no comment threads and no approval forms. You change the text itself, anywhere, and the agent reads your changes as a unified diff.
-
-- **Run commands in your reply.** Press `⌃J` in a shell block. The output appears below it and goes back to the agent with your edits.
-- **See more than text.** Tables, Mermaid diagrams, HTML, SVG and images are drawn in place.
-- **Review code.** Edit a diff block or write a remark in it. Each remark goes back with its file and line.
-- **Answer one agent at a time.** Several agents can ask at once. Their documents wait in line in one window.
-- **Connect any agent.** An agent that can run a command can use Relay. There is no server to register.
+- **Run shell blocks in place.** Press `⌃J` inside a command block to run it; the output is inserted below and returned with your diff.
+- **Render rich content inline.** Tables, Mermaid diagrams, HTML, SVG and images are drawn inside the document.
+- **Review code diffs.** Edit a diff block or add remarks directly in it; each remark is sent back with its file and line.
+- **Queue multiple agents.** Several agents can ask at once, and their documents wait in line in one window.
+- **Works with any agent.** Any agent that can run a shell command can use Relay, with no server to register.
 
 ## Is it for you?
 
-Relay suits you if you like Vim and would rather change an agent's text than comment on it. The editor always uses Vim keys. Relay runs on macOS and Linux, not on Windows.
+Relay is built for developers who use Vim keys and prefer editing an agent's text directly over leaving comments. Vim keybindings are always on. Relay supports macOS and Linux, not Windows.
 
-If you prefer comments, a browser or team sharing, try [Plannotator](https://github.com/backnotprop/plannotator). It works with more agents out of the box and can also send your direct edits as a diff.
+If you prefer comment threads, a browser UI or team sharing, look at [Plannotator](https://github.com/backnotprop/plannotator). It supports more agents out of the box and can also send direct edits as a diff.
 
 ## Install
 
-You need Node 22.12 or newer.
+Requires Node 22.12 or newer.
 
 ```sh
 npm install -g @axkirillov/relay
 ```
 
-The first window takes longer to open because it downloads Electron. On Linux, running a command in a live terminal (`⌃⇧J`) also needs `node-pty`, which npm compiles during installation. If that fails, everything else still works.
+The first window takes longer to open because Relay downloads Electron on first run. On Linux, running a command in a live terminal (`⌃⇧J`) requires `node-pty`, which npm compiles during install; if that build fails, everything else still works.
 
-To build it yourself, see [Install from source](docs/manual.md#install-from-source).
+To build from source, see [Install from source](docs/manual.md#install-from-source).
 
 ## Try it
 
@@ -37,17 +35,17 @@ printf '# Lunch\n\n- [ ] Soup\n- [ ] Pizza\n' > lunch.md
 relay lunch.md
 ```
 
-| Key | What it does |
+| Key | Action |
 |---|---|
-| `⌃J` | Runs the command, or ticks the box, under the cursor |
-| `]r` and `]x` | Go to the next command or the next box |
-| `ZZ` or `⌘S` | Sends your reply |
-| `:q` | Closes without replying |
-| `:help` | Lists every shortcut |
+| `⌃J` | Run the command or toggle the checkbox under the cursor |
+| `]r` and `]x` | Jump to the next command or checkbox |
+| `ZZ` or `⌘S` | Send your reply |
+| `:q` | Close without replying |
+| `:help` | List every shortcut |
 
 ## Connect your agent
 
-The plugin teaches the agent to write to you through Relay. **It makes Relay the agent's only channel to you**, so load it only where you want that.
+The plugin instructs the agent to communicate with you through Relay. **It makes Relay the agent's only channel to you**, so enable it only where you want that behavior.
 
 Claude Code:
 
@@ -66,14 +64,14 @@ For any other agent, add this to its instructions:
 
 > To ask me something, write a markdown file and run `relay <file.md>` in the background. When it exits, read its output: it is a diff of my answer. Run `relay --help` to see what the document can contain.
 
-## Before you run a command
+## Safety
 
-Nothing runs when a document opens. A command runs only when you start it, with your own permissions, so read it first. Relay serves the document on your computer only and keeps every exchange in `~/.relay/`.
+Nothing runs when a document opens. Commands execute only when you trigger them, using your own permissions, so read them before running. Relay serves documents locally on your computer only and stores every exchange in `~/.relay/`.
 
 ## Learn more
 
 - [The manual](docs/manual.md) covers every feature, key and setting.
 - [SPEC.md](SPEC.md) explains the design and the reasons behind it.
-- [`@axkirillov/relay-document`](packages/document/README.md) puts a Relay document inside your own application.
+- [`@axkirillov/relay-document`](packages/document/README.md) embeds a Relay document inside your own application.
 
 MIT licence.
